@@ -4,3 +4,5 @@ node_modules
 build
 .hugo_build.lock
 public
+overflow-audit-*.json
+overflow-*.png

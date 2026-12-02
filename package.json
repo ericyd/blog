@@ -8,7 +8,8 @@
     "start": "hugo server",
     "dev": "hugo server --buildDrafts",
     "clean": "rm -rf public",
-    "build": "hugo"
+    "build": "hugo",
+    "audit:overflow": "node scripts/overflow-audit.mjs"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,7 @@
   },
   "homepage": "https://github.com/ericyd/blog#readme",
   "devDependencies": {
+    "playwright": "1.65.2",
     "wrangler": "^4.135.0"
   }
 }

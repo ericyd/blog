@@ -58,6 +58,7 @@ article {
   hyphens: auto;
   margin: 0 auto;
   max-width: 64rem;
+  overflow-wrap: break-word;
   padding: 2rem 15px 0;
 }
 
@@ -301,7 +302,7 @@ footer {
 
 .abs-w-360 {
   max-width: 360px;
-  min-width: 360px;
+  min-width: min(360px, 100%);
   margin: 0 auto;
 }
 
