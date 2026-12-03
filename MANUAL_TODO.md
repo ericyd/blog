@@ -6,35 +6,35 @@ Human-only steps for the blog posting service. Details: [`POSTING_SERVICE_PLAN.m
 
 ## GitHub
 
-- [ ] Confirm `main` branch protection allows the posting bot to push directly.
-- [ ] Create a dedicated bot account, or decide to use a tightly scoped token from your account.
-- [ ] Add the bot as a collaborator with **Write** access to `ericyd/blog`.
-- [ ] Create a fine-grained PAT: repository access only `ericyd/blog`; **Contents: Read and write**; **Metadata: Read**; no Workflows/Actions/Secrets permissions.
-- [ ] Store the raw PAT in a password manager.
-- [ ] Later set it as the Worker secret `GITHUB_TOKEN`.
+- [x] Confirm `main` branch protection allows the posting bot to push directly.
+- [N/A] Create a dedicated bot account, or decide to use a tightly scoped token from your account.
+- [N/A] ~~Add the bot as a collaborator with **Write** access to `ericyd/blog`.~~
+- [x] Create a fine-grained PAT: repository access only `ericyd/blog`; **Contents: Read and write**; **Metadata: Read**; no Workflows/Actions/Secrets permissions.
+- [x] Store the raw PAT in a password manager.
+- [x] Later set it as the Worker secret `GITHUB_TOKEN`.
 
 ## Posting token
 
-- [ ] Generate the posting token and hash:
+- [x] Generate the posting token and hash:
   ```bash
   node posting-service/scripts/hash-token.mjs
   ```
-- [ ] Store the raw token in a password manager.
-- [ ] Set `POSTING_TOKEN_SHA256` as a Worker secret.
-- [ ] Set `POSTING_TOKEN_SHA256_PREVIOUS` only during rotation.
+- [x] Store the raw token in a password manager.
+- [x] Set `POSTING_TOKEN_SHA256` as a Worker secret.
+- [x] Set `POSTING_TOKEN_SHA256_PREVIOUS` only during rotation.
 
 ## Cloudflare — after account confirmation
 
-- [ ] Confirm you are in the **personal** Cloudflare account.
+- [x] Confirm you are in the **personal** Cloudflare account.
 - [ ] Ensure `post.blog.ericyd.com` DNS is available in that account.
-- [ ] Create a **new** Pages project: **Workers & Pages → Create → Pages → Connect to Git → GitHub → `ericyd/blog`**.
-- [ ] Set production branch `main`.
-- [ ] Set build command:
+- [x] Create a **new** Pages project: **Workers & Pages → Create → Pages → Connect to Git → GitHub → `ericyd/blog`**.
+- [x] Set production branch `main`.
+- [x] Set build command:
   ```bash
   if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch --unshallow; fi && hugo --minify --gc
   ```
 - [ ] Set build output directory `public`.
-- [ ] Set `HUGO_VERSION=0.121.1` for production (and preview, if used).
+- [x] Set `HUGO_VERSION=0.121.1` for production (and preview, if used).
 - [ ] Deploy and verify the `*.pages.dev` URL; confirm the log shows Hugo `+extended` and correct `.GitInfo`.
 - [ ] Deploy the Worker:
   ```bash
