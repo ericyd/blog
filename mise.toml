@@ -9,9 +9,6 @@ alias = "start"
 [tasks."dev:drafts"]
 run = "hugo server --buildDrafts"
 
-[tasks."cf:login"]
-run = "pnpx wrangler login"
-
 [tasks.clean]
 run = "rm -rf public"
 
@@ -20,5 +17,4 @@ depends = ["clean"]
 run = "hugo"
 
 [tasks.deploy]
-depends = ["build"]
-run = "pnpx wrangler pages deploy public --project-name blog --branch main"
+run = "echo 'Deploys are handled by Cloudflare Pages Git integration; see README.md'"

@@ -9,7 +9,10 @@
     "dev": "hugo server --buildDrafts",
     "clean": "rm -rf public",
     "build": "hugo",
-    "audit:overflow": "node scripts/overflow-audit.mjs"
+    "audit:overflow": "node scripts/overflow-audit.mjs",
+    "posting:dev": "pnpm --filter blog-posting dev",
+    "posting:typecheck": "pnpm --filter blog-posting typecheck",
+    "posting:deploy": "pnpm --filter blog-posting deploy"
   },
   "repository": {
     "type": "git",

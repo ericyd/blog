@@ -309,6 +309,8 @@ Implementation notes:
 - Slugify: lowercase, strip diacritics, replace non-alphanumerics with `-`, collapse/trim hyphens, max 80 chars, fall back to `untitled-<timestamp>`.
 - Do not include `created` or `cuid` unless there is a reason; Hugo does not require them.
 - Hugo escapes raw HTML by default (`markup.goldmark.renderer.unsafe` is not enabled), which removes the most obvious injection path. Keep it that way, and keep the composer from rendering server-provided HTML.
+- Hugo still processes shortcodes, even inside code fences. Escape every shortcode in the submitted body into literal text, reject the `raw` shortcode, and reject shortcodes in titles/descriptions/tags. Do not rely on HTML escaping alone.
+- Add a CSP and HSTS to the Pages site via `static/_headers`. The worker and the blog are separate origins, so each needs its own headers.
 
 ### 6.4 Responses
 

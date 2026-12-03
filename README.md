@@ -5,9 +5,8 @@ Web log --> weblog --> blog
 ## Setup
 
 ```shell
-cp .env.sample .env # and then populate
-npm i # for publishing to cloudflare pages
-brew install hugo # for building site
+pnpm install
+brew install hugo # for building the site
 ```
 
 ## Building
@@ -24,15 +23,19 @@ hugo server
 
 ## Publishing
 
+Cloudflare Pages is connected to this GitHub repository and builds on every push to `main`. There is no CI workflow and no local deploy step.
+
+The Pages build command is:
+
 ```shell
-npm run login # only required once in a while
-npm run publish
+if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch --unshallow; fi && hugo --minify --gc
 ```
 
-This will
+Build output: `public`. Hugo version: `0.121.1` via the `HUGO_VERSION` environment variable.
 
-1. "build" (i.e. copy public files into /build directory)
-2. publish to Cloudflare pages
+## Posting service
+
+The phone-friendly posting Worker lives in [`posting-service/`](posting-service/README.md). It commits Markdown to this repo through the GitHub API; Cloudflare Pages handles the build and deploy.
 
 ## New post
 

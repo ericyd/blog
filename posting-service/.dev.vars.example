@@ -1,0 +1,11 @@
+# Copy to .dev.vars and fill in locally. Never commit .dev.vars.
+POSTING_TOKEN_SHA256=replace-with-the-64-character-sha256-hex
+
+# Only needed when exercising a real (non-dry-run) publish locally.
+# GITHUB_TOKEN=github_pat_replace_me
+
+GITHUB_REPO=ericyd/blog
+GITHUB_BRANCH=main
+BLOG_TIMEZONE=America/Chicago
+COMMIT_AUTHOR_NAME=blog-bot
+COMMIT_AUTHOR_EMAIL=blog-bot@users.noreply.github.com

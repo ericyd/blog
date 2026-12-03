@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111827" />
+    <meta name="description" content="Compose and publish posts to blog.ericyd.com" />
+    <title>Blog posting</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>Blog posting</h1>
+          <p class="subtle">Publish to blog.ericyd.com</p>
+        </div>
+        <button id="forget-token" class="ghost hidden" type="button">
+          Forget token
+        </button>
+      </header>
+
+      <section id="token-setup" class="card hidden" aria-labelledby="token-title">
+        <h2 id="token-title">Connect this device</h2>
+        <p class="subtle">
+          Paste the posting token once. It stays on this device.
+        </p>
+        <form id="token-form" class="stack">
+          <label for="token-input">Posting token</label>
+          <input
+            id="token-input"
+            name="token"
+            type="password"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="bp_..."
+            required
+          />
+          <label class="checkbox">
+            <input id="remember-token" type="checkbox" checked />
+            Remember on this device
+          </label>
+          <button id="save-token" type="submit">Save token</button>
+        </form>
+        <p id="token-status" class="status" role="status"></p>
+      </section>
+
+      <section id="composer" class="hidden" aria-label="Composer">
+        <div class="tabs" role="tablist" aria-label="Post type">
+          <button
+            id="tab-micro"
+            class="tab active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-mode="micro"
+          >
+            Micro
+          </button>
+          <button
+            id="tab-post"
+            class="tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-mode="post"
+          >
+            Post
+          </button>
+        </div>
+
+        <form id="composer-form" class="card stack">
+          <div id="panel-micro" class="panel">
+            <label for="micro-body">Micro post</label>
+            <textarea
+              id="micro-body"
+              name="micro-body"
+              rows="8"
+              placeholder="What is happening?"
+            ></textarea>
+            <div class="meta">
+              <span id="micro-count">0 / 10,000</span>
+            </div>
+          </div>
+
+          <div id="panel-post" class="panel hidden">
+            <label for="post-title">Title</label>
+            <input
+              id="post-title"
+              name="post-title"
+              type="text"
+              maxlength="200"
+              placeholder="My new post"
+            />
+            <label for="post-body">Body</label>
+            <textarea
+              id="post-body"
+              name="post-body"
+              rows="14"
+              placeholder="Write in Markdown..."
+            ></textarea>
+            <div class="meta">
+              <span id="post-count">0 / 200,000</span>
+            </div>
+            <label for="post-slug">Slug (optional)</label>
+            <input
+              id="post-slug"
+              name="post-slug"
+              type="text"
+              maxlength="80"
+              placeholder="my-new-post"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <label for="post-description">Description (optional)</label>
+            <input
+              id="post-description"
+              name="post-description"
+              type="text"
+              maxlength="300"
+              placeholder="A short description"
+            />
+            <label for="post-tags">Tags (optional, comma separated)</label>
+            <input
+              id="post-tags"
+              name="post-tags"
+              type="text"
+              placeholder="meta, hugo"
+            />
+            <label class="checkbox">
+              <input id="post-draft" type="checkbox" />
+              Save as draft
+            </label>
+          </div>
+
+          <div class="actions">
+            <button id="submit-post" type="submit">Publish</button>
+            <span id="submit-status" class="status" role="status"></span>
+          </div>
+        </form>
+
+        <section id="result" class="card hidden" aria-live="polite">
+          <h2>Committed</h2>
+          <p class="subtle">Usually live in 1–2 minutes.</p>
+          <p id="result-path" class="mono"></p>
+          <p><a id="result-commit" href="#" rel="noreferrer">View commit</a></p>
+          <p><a id="result-site" href="#" rel="noreferrer">Open post</a></p>
+          <button id="compose-another" class="ghost" type="button">
+            Compose another
+          </button>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

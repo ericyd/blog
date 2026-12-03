@@ -1,3 +1,7 @@
+packages:
+  - '.'
+  - 'posting-service'
+
 allowBuilds:
   esbuild: false
   workerd: true

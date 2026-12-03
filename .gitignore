@@ -1,6 +1,8 @@
 .vscode
 node_modules
 .env
+.dev.vars
+.wrangler/
 build
 .hugo_build.lock
 public

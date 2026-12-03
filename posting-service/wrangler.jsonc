@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "blog-posting",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  "assets": {
+    "directory": "./web",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "GITHUB_REPO": "ericyd/blog",
+    "GITHUB_BRANCH": "main",
+    "BLOG_TIMEZONE": "America/Chicago",
+    "COMMIT_AUTHOR_NAME": "blog-bot",
+    "COMMIT_AUTHOR_EMAIL": "blog-bot@users.noreply.github.com"
+  },
+  "routes": [
+    { "pattern": "post.blog.ericyd.com", "custom_domain": true }
+  ]
+}

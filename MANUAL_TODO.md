@@ -43,6 +43,14 @@ Human-only steps for the blog posting service. Details: [`POSTING_SERVICE_PLAN.m
   pnpm --filter blog-posting deploy
   ```
 - [ ] Attach `post.blog.ericyd.com` to the Worker; confirm `workers.dev` is disabled.
+- [ ] Enable **SSL/TLS → Edge Certificates → Always Use HTTPS** for `ericyd.com` (or add an equivalent Cloudflare Redirect Rule). Both `blog.ericyd.com` and `post.blog.ericyd.com` must redirect `http://` to `https://` before the PWA or API is used.
+- [ ] Verify HTTPS enforcement and HSTS:
+  ```bash
+  curl -I http://post.blog.ericyd.com/api/health   # expect 301/308 to https://
+  curl -I http://blog.ericyd.com                    # expect 301/308 to https://
+  curl -I https://post.blog.ericyd.com/api/health   # expect Strict-Transport-Security
+  curl -I https://blog.ericyd.com                   # expect CSP + Strict-Transport-Security
+  ```
 - [ ] Move `blog.ericyd.com` from the old Direct Upload Pages project to the new Pages project **after** verification.
 - [ ] Keep the old Pages project until the new site is live.
 - [ ] Optional: add a Cloudflare WAF/rate-limit rule for `POST /api/*`.
@@ -63,6 +71,11 @@ Human-only steps for the blog posting service. Details: [`POSTING_SERVICE_PLAN.m
 - [ ] Invalid/missing token gets `401`; no draft is lost.
 - [ ] Rotate the posting token using the previous-hash overlap; old token stops working.
 - [ ] Revert a verification commit; confirm Pages rebuilds the previous content.
+- [ ] Post a body containing `{{< gist "user" "id" >}}`; confirm the published page shows it as literal text, not an embedded script.
+- [ ] Try to post a body containing `{{< raw >}}`; confirm the request is rejected with `422`.
+- [ ] Try a title, description, or tag containing `{{< ... >}}`; confirm it is rejected with `422`.
+- [ ] Confirm the published blog sends the CSP from `static/_headers` and renders existing posts/images without CSP violations.
+- [ ] Confirm `http://blog.ericyd.com` and `http://post.blog.ericyd.com` redirect to HTTPS, and both HTTPS responses include `Strict-Transport-Security`.
 - [ ] Confirm there are no CI files and no Cloudflare token in the repo.
 
 ## Housekeeping
