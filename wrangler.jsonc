@@ -1,12 +1,23 @@
 {
-  // Static Hugo blog. The posting service has its own config in posting-service/.
+  // One Worker: static Hugo blog at /, posting PWA/API under /functions/post.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "blog2",
-  "compatibility_date": "2026-11-01",
+  "main": "posting-service/src/index.ts",
+  "compatibility_date": "2026-09-25",
+  "observability": { "enabled": false },
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
   },
-  "observability": {
-    "enabled": false,
+  "build": {
+    "command": "bash scripts/build-worker.sh"
   },
+  "vars": {
+    "GITHUB_REPO": "ericyd/blog",
+    "GITHUB_BRANCH": "main",
+    "BLOG_TIMEZONE": "America/Chicago",
+    "COMMIT_AUTHOR_NAME": "blog-bot",
+    "COMMIT_AUTHOR_EMAIL": "blog-bot@users.noreply.github.com"
+  }
 }

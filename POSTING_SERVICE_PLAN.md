@@ -2,6 +2,8 @@
 
 **Status:** Implementation in progress — M0–M3, M5, and most of M6 are implemented locally  
 **Last updated:** 2026-12-03  
+> **Update:** The deployment architecture changed to a single `blog2` Worker serving the static blog at `/` and the posting PWA/API under `/functions/post`. See [`README.md`](README.md) and [`posting-service/README.md`](posting-service/README.md) for the current setup. The separate Pages/Worker plan below is retained as historical design context.
+
 **Goal:** A tiny Cloudflare Worker that lets one person publish long-form and micro posts from a phone, with no repeated login and as little auth machinery as possible.  
 **Repository:** `github.com/ericyd/blog` (GitHub). Cloudflare Pages builds from GitHub on push. There is **no CI** and no Cloudflare API token in the Worker.
 

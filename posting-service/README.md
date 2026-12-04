@@ -1,6 +1,6 @@
 # Blog posting service
 
-A small Cloudflare Worker that lets one person publish long-form and micro posts from a phone. It validates a bearer token, generates Hugo frontmatter, and commits one Markdown file to `ericyd/blog` through the GitHub Contents API. Cloudflare Pages builds and deploys the site from GitHub; there is **no CI** and the Worker never calls Cloudflare.
+A small posting PWA and API that lets one person publish long-form and micro posts from a phone. It validates a bearer token, generates Hugo frontmatter, and commits one Markdown file to `ericyd/blog` through the GitHub Contents API. It is served by the same `blog2` Worker as the blog, under `/functions/post`; there is **no CI** and the Worker never calls Cloudflare.
 
 ## Cloudflare account check
 
@@ -20,7 +20,7 @@ node posting-service/scripts/hash-token.mjs
 pnpm --filter blog-posting dev
 ```
 
-`wrangler dev` is local. `GITHUB_TOKEN` is only required for a real publish; `dryRun` works without it.
+`wrangler dev` is local. The PWA is at `http://localhost:8787/`; the API is under `http://localhost:8787/functions/post/api/*`. `GITHUB_TOKEN` is only required for a real publish; `dryRun` works without it.
 
 Typecheck (the only automated check; there is no test suite):
 
@@ -30,14 +30,14 @@ pnpm --filter blog-posting typecheck
 
 ## Worker secrets and vars
 
-Set these as Worker secrets before deploying (when the correct Cloudflare account is confirmed):
+Set these as secrets on the `blog2` Worker before deploying (when the correct Cloudflare account is confirmed):
 
 ```bash
-pnpm exec wrangler secret put POSTING_TOKEN_SHA256 --config posting-service/wrangler.jsonc
-pnpm exec wrangler secret put GITHUB_TOKEN --config posting-service/wrangler.jsonc
+pnpm exec wrangler secret put POSTING_TOKEN_SHA256 --config wrangler.jsonc
+pnpm exec wrangler secret put GITHUB_TOKEN --config wrangler.jsonc
 ```
 
-Vars live in `wrangler.jsonc`:
+Vars live in the root `wrangler.jsonc`:
 
 - `GITHUB_REPO=ericyd/blog`
 - `GITHUB_BRANCH=main`
@@ -55,32 +55,33 @@ Create a fine-grained personal access token from a dedicated bot account (or a t
 
 Add the bot as a collaborator with Write access. The token only needs to create commits.
 
-## Cloudflare Pages
+## Deployment
 
-The existing Pages project is Direct Upload and cannot be converted in place. Create a **new** Pages project connected to `ericyd/blog`:
+The posting service is part of the single `blog2` Worker. Deploy from the repo root:
 
-- Production branch: `main`
-- Build command:
-  ```bash
-  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch --unshallow; fi && hugo --minify --gc
-  ```
-- Build output directory: `public`
-- Environment variable: `HUGO_VERSION=0.121.1`
-- Optional: grant the Cloudflare GitHub App access to only `ericyd/blog`
+```bash
+pnpm run posting:deploy
+```
 
-Verify the `*.pages.dev` deployment, then move `blog.ericyd.com` from the old Direct Upload project. Keep the old project until the new one is live.
+The root `wrangler.jsonc` runs `scripts/build-worker.sh`, which builds Hugo and copies `posting-service/web` into `public/functions/post`.
 
-Until the new project is connected and the domain is moved, the Worker's commits land in GitHub but the old site does not rebuild.
+URLs:
+
+- PWA: `https://blog.ericyd.com/functions/post/`
+- API: `https://blog.ericyd.com/functions/post/api/*`
+- Current `workers.dev` equivalent: `https://blog2.eric-13c.workers.dev/functions/post/`
+
+The blog build command, `HUGO_VERSION`, and custom domain are configured in the Cloudflare Workers Build settings and the root `wrangler.jsonc`.
 
 ## API
 
 ```bash
-curl -sS https://post.blog.ericyd.com/api/health
+curl -sS https://blog.ericyd.com/functions/post/api/health
 
-curl -i -sS https://post.blog.ericyd.com/api/auth/check \
+curl -i -sS https://blog.ericyd.com/functions/post/api/auth/check \
   -H "Authorization: Bearer $POSTING_TOKEN"
 
-curl -sS https://post.blog.ericyd.com/api/posts \
+curl -sS https://blog.ericyd.com/functions/post/api/posts \
   -H "Authorization: Bearer $POSTING_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"type":"micro","body":"Hello from curl","dryRun":true}'
@@ -118,7 +119,7 @@ The Pages site also serves a CSP from [`static/_headers`](../static/_headers). I
 2. Enable **Show in Share Sheet** for Text, URLs, and Safari web pages.
 3. Add **Get Shortcut Input**; if there is no input, use **Ask for Input**.
 4. Add **Get Contents of URL**:
-   - URL: `https://post.blog.ericyd.com/api/posts`
+   - URL: `https://blog.ericyd.com/functions/post/api/posts`
    - Method: `POST`
    - Headers:
      - `Authorization`: `Bearer bp_...`
@@ -132,17 +133,17 @@ The Pages site also serves a CSP from [`static/_headers`](../static/_headers). I
 
 ## Rollback
 
-- **Content:** revert the offending commit on `main`; Pages rebuilds.
-- **Deployment:** use Cloudflare Pages' deployment history.
+- **Content:** revert the offending commit on `main`; the Worker rebuilds.
+- **Deployment:** use Cloudflare Workers' deployment history.
 - **Access:** revoke the GitHub token and/or rotate the posting token; the site remains online.
 
 ## Monitoring
 
 - Cloudflare Workers logs/analytics for request count, errors, CPU.
-- `pnpm exec wrangler tail --config posting-service/wrangler.jsonc` for live logs (when the correct Cloudflare account is confirmed).
-- Cloudflare Pages build notifications/failure status.
-- Optional weekly check: `GET /api/health` returns `200`.
+- `pnpm exec wrangler tail --config wrangler.jsonc` for live logs (when the correct Cloudflare account is confirmed).
+- Cloudflare Workers Builds notifications/failure status.
+- Optional weekly check: `GET /functions/post/api/health` returns `200`.
 
-Rate limiting is not configured in v1. The 256-bit bearer token is the primary defense; add a Cloudflare WAF/rate-limit rule for `POST /api/*` if desired.
+Rate limiting is not configured in v1. The 256-bit bearer token is the primary defense; add a Cloudflare WAF/rate-limit rule for `POST /functions/post/api/*` if desired.
 
 No database, no cron, no CI, no test suite.

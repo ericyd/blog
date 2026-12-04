@@ -19,6 +19,18 @@ export const securityHeaders = createMiddleware<{
 }>(async (c, next) => {
   await next();
 
+  const host = new URL(c.req.url).hostname;
+  const isApi = c.req.path.startsWith("/functions/post/api/");
+  const isPwa = c.req.path.startsWith("/functions/post/");
+  const isLocal =
+    host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+
+  // Blog assets get their headers from public/_headers. The PWA, API, and
+  // local development responses are handled here.
+  if (!isApi && !isPwa && !isLocal) {
+    return;
+  }
+
   c.header("X-Content-Type-Options", "nosniff");
   c.header("X-Frame-Options", "DENY");
   c.header("Referrer-Policy", "no-referrer");
@@ -35,7 +47,7 @@ export const securityHeaders = createMiddleware<{
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   );
 
-  if (c.req.path.startsWith("/api/")) {
+  if (isApi) {
     c.header("Cache-Control", "no-store");
   }
 });

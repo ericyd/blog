@@ -17,4 +17,4 @@ depends = ["clean"]
 run = "hugo"
 
 [tasks.deploy]
-run = "echo 'Deploys are handled by Cloudflare Pages Git integration; see README.md'"
+run = "echo 'Deploys are handled by Cloudflare Workers Builds; see README.md'"

@@ -94,7 +94,7 @@ async function checkAuth() {
   }
 
   try {
-    const response = await fetch("/api/auth/check", {
+    const response = await fetch("/functions/post/api/auth/check", {
       headers: { Authorization: `Bearer ${token}` },
     });
 
@@ -285,7 +285,7 @@ composerForm.addEventListener("submit", async (event) => {
   setStatus(submitStatus, "Publishing…");
 
   try {
-    const response = await fetch("/api/posts", {
+    const response = await fetch("/functions/post/api/posts", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,

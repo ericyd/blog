@@ -26,38 +26,37 @@ Human-only steps for the blog posting service. Details: [`POSTING_SERVICE_PLAN.m
 ## Cloudflare — after account confirmation
 
 - [x] Confirm you are in the **personal** Cloudflare account.
-- [ ] Ensure `post.blog.ericyd.com` DNS is available in that account.
-- [x] Create a **new** Pages project: **Workers & Pages → Create → Pages → Connect to Git → GitHub → `ericyd/blog`**.
+- [ ] Ensure `blog.ericyd.com` DNS is available in that account.
+- [x] Create the **`blog2` Worker** and connect it to `ericyd/blog`.
 - [x] Set production branch `main`.
 - [x] Set build command:
   ```bash
   if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch --unshallow; fi && hugo --minify --gc
   ```
-- [ ] Set build output directory `public`.
 - [x] Set `HUGO_VERSION=0.121.1` for production (and preview, if used).
-- [ ] Deploy and verify the `*.pages.dev` URL; confirm the log shows Hugo `+extended` and correct `.GitInfo`.
-- [ ] Deploy the Worker:
+- [ ] Deploy and verify the `*.workers.dev` URL; confirm the log shows Hugo `+extended` and correct `.GitInfo`.
+- [ ] Set Worker secrets and deploy:
   ```bash
-  pnpm exec wrangler secret put POSTING_TOKEN_SHA256 --config posting-service/wrangler.jsonc
-  pnpm exec wrangler secret put GITHUB_TOKEN --config posting-service/wrangler.jsonc
-  pnpm --filter blog-posting deploy
+  pnpm exec wrangler secret put POSTING_TOKEN_SHA256 --config wrangler.jsonc
+  pnpm exec wrangler secret put GITHUB_TOKEN --config wrangler.jsonc
+  pnpm run posting:deploy
   ```
-- [ ] Attach `post.blog.ericyd.com` to the Worker; confirm `workers.dev` is disabled.
-- [ ] Enable **SSL/TLS → Edge Certificates → Always Use HTTPS** for `ericyd.com` (or add an equivalent Cloudflare Redirect Rule). Both `blog.ericyd.com` and `post.blog.ericyd.com` must redirect `http://` to `https://` before the PWA or API is used.
+- [ ] Attach `blog.ericyd.com` to the `blog2` Worker.
+- [ ] Enable **SSL/TLS → Edge Certificates → Always Use HTTPS** for `ericyd.com` (or add an equivalent Cloudflare Redirect Rule). `blog.ericyd.com` must redirect `http://` to `https://` before the PWA or API is used.
 - [ ] Verify HTTPS enforcement and HSTS:
   ```bash
-  curl -I http://post.blog.ericyd.com/api/health   # expect 301/308 to https://
-  curl -I http://blog.ericyd.com                    # expect 301/308 to https://
-  curl -I https://post.blog.ericyd.com/api/health   # expect Strict-Transport-Security
-  curl -I https://blog.ericyd.com                   # expect CSP + Strict-Transport-Security
+  curl -I http://blog.ericyd.com/functions/post/api/health   # expect 301/308 to https://
+  curl -I http://blog.ericyd.com                              # expect 301/308 to https://
+  curl -I https://blog.ericyd.com/functions/post/api/health   # expect Strict-Transport-Security
+  curl -I https://blog.ericyd.com                             # expect CSP + Strict-Transport-Security
   ```
-- [ ] Move `blog.ericyd.com` from the old Direct Upload Pages project to the new Pages project **after** verification.
+- [ ] Move `blog.ericyd.com` from the old Direct Upload Pages project to the `blog2` Worker **after** verification.
 - [ ] Keep the old Pages project until the new site is live.
-- [ ] Optional: add a Cloudflare WAF/rate-limit rule for `POST /api/*`.
+- [ ] Optional: add a Cloudflare WAF/rate-limit rule for `POST /functions/post/api/*`.
 
 ## Phone
 
-- [ ] Install the PWA at `https://post.blog.ericyd.com`.
+- [ ] Install the PWA at `https://blog.ericyd.com/functions/post/`.
 - [ ] Paste the posting token once; confirm "Remember on this device" works.
 - [ ] Post a micro; verify the commit and live URL.
 - [ ] Create the iOS Shortcut from the README and test the Share Sheet.
@@ -70,12 +69,12 @@ Human-only steps for the blog posting service. Details: [`POSTING_SERVICE_PLAN.m
 - [ ] Retry the same micro slug; confirm `409`, not a duplicate.
 - [ ] Invalid/missing token gets `401`; no draft is lost.
 - [ ] Rotate the posting token using the previous-hash overlap; old token stops working.
-- [ ] Revert a verification commit; confirm Pages rebuilds the previous content.
+- [ ] Revert a verification commit; confirm the Worker rebuilds the previous content.
 - [ ] Post a body containing `{{< gist "user" "id" >}}`; confirm the published page shows it as literal text, not an embedded script.
 - [ ] Try to post a body containing `{{< raw >}}`; confirm the request is rejected with `422`.
 - [ ] Try a title, description, or tag containing `{{< ... >}}`; confirm it is rejected with `422`.
 - [ ] Confirm the published blog sends the CSP from `static/_headers` and renders existing posts/images without CSP violations.
-- [ ] Confirm `http://blog.ericyd.com` and `http://post.blog.ericyd.com` redirect to HTTPS, and both HTTPS responses include `Strict-Transport-Security`.
+- [ ] Confirm `http://blog.ericyd.com` redirects to HTTPS, and the HTTPS response includes `Strict-Transport-Security`.
 - [ ] Confirm there are no CI files and no Cloudflare token in the repo.
 
 ## Housekeeping

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${POSTING_URL:?Set POSTING_URL, e.g. https://post.blog.ericyd.com}"
+: "${POSTING_URL:?Set POSTING_URL, e.g. https://blog.ericyd.com}"
 : "${POSTING_TOKEN:?Set POSTING_TOKEN}"
 
 usage() {
@@ -29,7 +29,7 @@ if (kind === "micro") {
 }
 ' "$kind" "$@")
 
-curl --fail-with-body -sS "${POSTING_URL%/}/api/posts" \
+curl --fail-with-body -sS "${POSTING_URL%/}/functions/post/api/posts" \
   -H "Authorization: Bearer ${POSTING_TOKEN}" \
   -H "Content-Type: application/json" \
   -d "$payload"

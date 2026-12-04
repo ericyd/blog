@@ -16,6 +16,7 @@ import { readJson, requestId, securityHeaders } from "./security";
 import type { Env, Variables } from "./types";
 
 const app = new Hono<{ Bindings: Env; Variables: Variables }>();
+const api = new Hono<{ Bindings: Env; Variables: Variables }>();
 
 app.use("*", requestId, securityHeaders);
 
@@ -55,11 +56,11 @@ function methodNotAllowed(allow: string) {
   };
 }
 
-app.get("/api/health", (c) => c.json({ ok: true }));
+api.get("/health", (c) => c.json({ ok: true }));
 
-app.get("/api/auth/check", requireAuth, (c) => c.body(null, 204));
+api.get("/auth/check", requireAuth, (c) => c.body(null, 204));
 
-app.post("/api/posts", requireAuth, async (c) => {
+api.post("/posts", requireAuth, async (c) => {
   const payload = await readJson(c);
   const parsed = createPostSchema.safeParse(payload);
 
@@ -118,16 +119,18 @@ app.post("/api/posts", requireAuth, async (c) => {
   );
 });
 
-app.all("/api/health", methodNotAllowed("GET"));
-app.all("/api/auth/check", methodNotAllowed("GET"));
-app.all("/api/posts", methodNotAllowed("POST"));
+api.all("/health", methodNotAllowed("GET"));
+api.all("/auth/check", methodNotAllowed("GET"));
+api.all("/posts", methodNotAllowed("POST"));
 
-app.all("/api/*", (c) =>
+api.all("*", (c) =>
   c.json(
     errorBody("not_found", "API route not found", c.get("requestId")),
     404,
   ),
 );
+
+app.route("/functions/post/api", api);
 
 app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
 

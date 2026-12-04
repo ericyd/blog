@@ -9,10 +9,12 @@
     "dev": "hugo server --buildDrafts",
     "clean": "rm -rf public",
     "build": "hugo",
+    "build:worker": "bash scripts/build-worker.sh",
+    "dev:worker": "pnpm run build:worker && wrangler dev",
     "audit:overflow": "node scripts/overflow-audit.mjs",
     "posting:dev": "pnpm --filter blog-posting dev",
     "posting:typecheck": "pnpm --filter blog-posting typecheck",
-    "posting:deploy": "pnpm --filter blog-posting deploy"
+    "posting:deploy": "pnpm --filter blog-posting run deploy"
   },
   "repository": {
     "type": "git",

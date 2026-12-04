@@ -23,30 +23,44 @@ hugo server
 
 ## Publishing
 
-There are two Cloudflare Workers connected to this repository:
+One Cloudflare Worker (`blog2`) serves both the static blog and the posting app:
 
-1. **Blog** (`blog2`) — builds Hugo and serves `public/` as static assets.
-   - Build command:
-     ```shell
-     if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch --unshallow; fi && hugo --minify --gc
-     ```
-   - Deploy command: `npx wrangler deploy`
-   - Config: [`wrangler.jsonc`](wrangler.jsonc)
-   - Custom domain: `blog.ericyd.com`
-   - Hugo version: `0.121.1` via the `HUGO_VERSION` environment variable.
+- `/` — Hugo output from `public/`
+- `/functions/post/` — posting PWA
+- `/functions/post/api/*` — posting API
 
-2. **Posting service** (`blog-posting`) — the phone-friendly PWA/API in [`posting-service/`](posting-service/README.md).
-   - Config: [`posting-service/wrangler.jsonc`](posting-service/wrangler.jsonc)
-   - Deploy: `pnpm --filter blog-posting deploy`, or a second Workers Build with deploy command `npx wrangler deploy --config posting-service/wrangler.jsonc`
-   - Custom domain: `post.blog.ericyd.com`
+Build command:
 
-There is no CI workflow. The blog Worker build is triggered by Workers Builds on push to `main`. The root `wrangler.jsonc` tells Wrangler to deploy the Hugo output instead of trying to auto-configure the repo.
+```shell
+if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch --unshallow; fi && hugo --minify --gc
+```
 
-`static/_headers` is copied to `public/_headers` by Hugo and is applied by Workers static assets, so the blog CSP still applies.
+Deploy command: `npx wrangler deploy`
+
+Config: [`wrangler.jsonc`](wrangler.jsonc). Wrangler's custom build runs [`scripts/build-worker.sh`](scripts/build-worker.sh), which rebuilds Hugo and copies `posting-service/web` into `public/functions/post`.
+
+Current `workers.dev` URLs:
+
+- Blog: `https://blog2.eric-13c.workers.dev/`
+- Posting PWA: `https://blog2.eric-13c.workers.dev/functions/post/`
+
+The intended custom domains are `blog.ericyd.com` and `blog.ericyd.com/functions/post`.
+
+To preview the combined Worker locally:
+
+```shell
+pnpm run dev:worker
+# blog:  http://localhost:8787/
+# PWA:   http://localhost:8787/functions/post/
+```
+
+Worker vars live in the root `wrangler.jsonc`. Secrets (`POSTING_TOKEN_SHA256`, `GITHUB_TOKEN`) are set on the `blog2` Worker. Hugo version: `0.121.1` via the `HUGO_VERSION` environment variable.
+
+`static/_headers` is copied to `public/_headers` by Hugo and is applied by Workers static assets. It includes a `/functions/post/*` override so the PWA can load its scripts and call its API.
 
 ## Posting service
 
-The phone-friendly posting Worker lives in [`posting-service/`](posting-service/README.md). It commits Markdown to this repo through the GitHub API; the blog Worker rebuilds and deploys on the resulting push.
+The phone-friendly posting PWA/API lives in [`posting-service/`](posting-service/README.md). It is served by the same blog Worker under `/functions/post`. It commits Markdown to this repo through the GitHub API; the Worker rebuilds and deploys on the resulting push.
 
 ## New post
 
