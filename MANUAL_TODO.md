@@ -34,33 +34,32 @@ Human-only steps for the blog posting service. Details: [`POSTING_SERVICE_PLAN.m
   if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch --unshallow; fi && hugo --minify --gc
   ```
 - [x] Set `HUGO_VERSION=0.121.1` for production (and preview, if used).
-- [ ] Deploy and verify the `*.workers.dev` URL; confirm the log shows Hugo `+extended` and correct `.GitInfo`.
-- [ ] Set Worker secrets and deploy:
+- [x] Deploy and verify the `*.workers.dev` URL; confirm the log shows Hugo `+extended` and correct `.GitInfo`.
+- [x] Set Worker secrets and deploy:
   ```bash
   pnpm exec wrangler secret put POSTING_TOKEN_SHA256 --config wrangler.jsonc
   pnpm exec wrangler secret put GITHUB_TOKEN --config wrangler.jsonc
   pnpm run posting:deploy
   ```
-- [ ] Attach `blog.ericyd.com` to the `blog2` Worker.
-- [ ] Enable **SSL/TLS → Edge Certificates → Always Use HTTPS** for `ericyd.com` (or add an equivalent Cloudflare Redirect Rule). `blog.ericyd.com` must redirect `http://` to `https://` before the PWA or API is used.
-- [ ] Verify HTTPS enforcement and HSTS:
+- [x] Attach `blog.ericyd.com` to the `blog2` Worker.
+- [x] Enable **SSL/TLS → Edge Certificates → Always Use HTTPS** for `ericyd.com` (or add an equivalent Cloudflare Redirect Rule). `blog.ericyd.com` must redirect `http://` to `https://` before the PWA or API is used.
+- [x] Verify HTTPS enforcement and HSTS:
   ```bash
   curl -I http://blog.ericyd.com/functions/post/api/health   # expect 301/308 to https://
   curl -I http://blog.ericyd.com                              # expect 301/308 to https://
   curl -I https://blog.ericyd.com/functions/post/api/health   # expect Strict-Transport-Security
   curl -I https://blog.ericyd.com                             # expect CSP + Strict-Transport-Security
   ```
-- [ ] Move `blog.ericyd.com` from the old Direct Upload Pages project to the `blog2` Worker **after** verification.
-- [ ] Keep the old Pages project until the new site is live.
+- [x] Move `blog.ericyd.com` from the old Direct Upload Pages project to the `blog2` Worker **after** verification.
+- [x] Keep the old Pages project until the new site is live.
 - [ ] Optional: add a Cloudflare WAF/rate-limit rule for `POST /functions/post/api/*`.
 
 ## Phone
 
-- [ ] Install the PWA at `https://blog.ericyd.com/functions/post/`.
-- [ ] Paste the posting token once; confirm "Remember on this device" works.
-- [ ] Post a micro; verify the commit and live URL.
-- [ ] Create the iOS Shortcut from the README and test the Share Sheet.
-- [ ] Confirm "Forget token" clears access.
+- [x] Install the PWA at `https://blog.ericyd.com/functions/post/`.
+- [x] Paste the posting token once; confirm "Remember on this device" works.
+- [x] Post a micro; verify the commit and live URL.
+- [x] Confirm "Forget token" clears access.
 
 ## End-to-end verification
 
@@ -70,12 +69,12 @@ Human-only steps for the blog posting service. Details: [`POSTING_SERVICE_PLAN.m
 - [ ] Invalid/missing token gets `401`; no draft is lost.
 - [ ] Rotate the posting token using the previous-hash overlap; old token stops working.
 - [ ] Revert a verification commit; confirm the Worker rebuilds the previous content.
-- [ ] Post a body containing `{{< gist "user" "id" >}}`; confirm the published page shows it as literal text, not an embedded script.
-- [ ] Try to post a body containing `{{< raw >}}`; confirm the request is rejected with `422`.
+- [x] Post a body containing `{{< gist "user" "id" >}}`; confirm the published page shows it as literal text, not an embedded script.
+- [x] Try to post a body containing `{{< raw >}}`; confirm the request is rejected with `422`.
 - [ ] Try a title, description, or tag containing `{{< ... >}}`; confirm it is rejected with `422`.
 - [ ] Confirm the published blog sends the CSP from `static/_headers` and renders existing posts/images without CSP violations.
-- [ ] Confirm `http://blog.ericyd.com` redirects to HTTPS, and the HTTPS response includes `Strict-Transport-Security`.
-- [ ] Confirm there are no CI files and no Cloudflare token in the repo.
+- [x] Confirm `http://blog.ericyd.com` redirects to HTTPS, and the HTTPS response includes `Strict-Transport-Security`.
+- [x] Confirm there are no CI files and no Cloudflare token in the repo.
 
 ## Housekeeping
 
