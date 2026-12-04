@@ -1,4 +1,5 @@
 {
+  // Static Hugo blog. The posting service has its own config in posting-service/.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "blog2",
   "compatibility_date": "2026-11-01",
