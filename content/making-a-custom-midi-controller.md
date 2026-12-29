@@ -28,7 +28,7 @@ For the holidays, my work gifted every employee a stipend to use to "be a maker"
 
 I used Claude to generate `.dxf` files for the top and bottom plate based on my description of the size and layout I was aiming to achieve. The files I used are [available on github](https://github.com/ericyd/blog/blob/b342c3a73f9d0fc24d2d41ab122148424b5223ab/uploads/making-a-custom-midi-controller). I used [SendCutSend](https://app.sendcutsend.com) to custom cut the plates, with the top plate cut from aluminum for stiffness and the bottom plate from clear acrylic for looking cool and saving money. Claude also [wrote a Python script](https://github.com/ericyd/blog/blob/b342c3a73f9d0fc24d2d41ab122148424b5223ab/uploads/making-a-custom-midi-controller/code.py) used by the micro controller to process the key presses into MIDI notes, as well as generating a build plan for soldering the parts together. I did all the soldering and manual construction myself.
 
-In total it took me about 5-6 hours to build + solder, about 3 hours to record myself live-looping and then [make the demo video](https://youtu.be/4o7k-857Rc4), and about an hour or two to write this post, crop photos, edit, etc.
+In total it took me about 5-6 hours to build + solder, about 3 hours record myself live-looping (composing, sound design, recording) and then [make the demo video](https://youtu.be/4o7k-857Rc4), and about an hour or two to write this post, crop photos, edit, etc.
 
 ## Parts
 
