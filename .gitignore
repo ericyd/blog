@@ -8,3 +8,4 @@ build
 public
 overflow-audit-*.json
 overflow-*.png
+.DS_Store
